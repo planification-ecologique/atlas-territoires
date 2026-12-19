@@ -1,7 +1,7 @@
 # Registre des indicateurs.
 #
 # Chaque indicateur est calculé par le pipeline sur la grille H3 (r8 par défaut)
-# puis exporté en tableaux binaires alignés sur la liste des cellules.
+# puis exporté en tableaux JSON (octets little-endian en base64), alignés sur la liste des cellules.
 #
 # Champs :
 #   id          identifiant stable (snake_case), utilisé comme nom de fichier

@@ -10,14 +10,18 @@ où, et pour combien d'hectares et d'habitants, elle se pose.
 
 L'approche reprend l'architecture de [land.toekom.st](https://land.toekom.st/) (Pays-Bas), reconstruite pour
 la France sans réutiliser son code : application statique, grille hexagonale [H3](https://h3geo.org),
-indicateurs pré-calculés en tableaux binaires, paires définies comme des données.
+indicateurs pré-calculés en tableaux JSON, paires définies comme des données.
 
-> **État : prototype.** Une région (Centre-Val de Loire), résolution H3 8 (hexagones d'environ 74 ha),
+> **État : prototype.** Les 13 régions de métropole, résolution H3 8 (hexagones d'environ 74 ha),
 > 11 indicateurs, 13 paires. Le dépôt contient les données réelles construites par le pipeline à partir des
-> sources ouvertes (voir plus bas).
+> sources ouvertes (voir plus bas). Les DROM ne sont pas encore couverts.
+
+Application publiée : <https://planification-ecologique.github.io/atlas-territoires/>
+(le paramètre `?region=` ouvre une région par son code Insee, par exemple `?region=11`).
 
 ## Ce que fait l'outil
 
+- **Région** : sélecteur des régions déjà construites ; recherche d'une commune pour recentrer la carte.
 - **Conflits et synergies** : liste des paires classées par surface concernée. Pour chaque paire : la question
   posée à la SNAT, les deux conditions, la carte du recouvrement, les hectares, les habitants concernés et la
   part de chaque condition prise dans le recouvrement.
@@ -32,10 +36,11 @@ indicateurs pré-calculés en tableaux binaires, paires définies comme des donn
 registry/            le "contenu" de l'outil, en YAML
   indicators.yaml    indicateurs : thème, rôle, unité, méthode, source, seuils haut/bas
   pairs.yaml         paires conflit/synergie et la question SNAT de chacune
-  regions.yaml       régions disponibles
-pipeline/            Python : sources ouvertes -> grille H3 -> fichiers binaires
+  regions.yaml       régions disponibles (les 13 régions de métropole)
+pipeline/            Python : sources ouvertes -> grille H3 -> fichiers JSON
   sources.yaml       URL, licences et colonnes des sources brutes
   atlas_pipeline/    méthodes d'agrégation, classement, export, jeu de démo
+  scripts/build_all.sh  construit les régions une par une
 web/                 application React + MapLibre + h3-js, sans serveur
   public/data/       fichiers produits par le pipeline (versionnés)
 docs/                format des données, feuille de route
@@ -60,16 +65,21 @@ Pipeline :
 ```bash
 cd pipeline
 pip install -e ".[dev]"
-python -m atlas_pipeline check     # valide le registre
-python -m atlas_pipeline demo      # régénère le jeu synthétique
-python -m atlas_pipeline build     # construit depuis les sources ouvertes (plusieurs Go)
-python -m atlas_pipeline report    # résume les paires de la région construite
+python -m atlas_pipeline check              # valide le registre
+python -m atlas_pipeline demo               # régénère le jeu synthétique (région 24 par défaut)
+python -m atlas_pipeline build              # construit une région depuis les sources ouvertes (--region, défaut 24)
+python -m atlas_pipeline build --region 11  # une autre région
+scripts/build_all.sh                        # toutes les régions de métropole, une par une
+python -m atlas_pipeline report --region 24 # résume les paires d'une région déjà construite
+python -m atlas_pipeline reclassify --region 24  # recalcule classes et paires après un changement de seuils
+python -m atlas_pipeline index              # réécrit data/index.json
 pytest
 ```
 
 `build` télécharge les sources dans `pipeline/cache/raw/` (environ 1,2 Go, 3 Go une fois décompressées ; 7z est
 nécessaire). L'EAIP est lue objet par objet sur le WFS Géorisques, lent (compter une demi-heure). Une source sans URL peut être déposée à la main dans `pipeline/cache/raw/<id>/`. `demo` écrase les données versionnées :
 utiliser `--out` pour l'écrire ailleurs. Un indicateur dont la source manque est ignoré, et l'application n'affiche que ce qui a été construit.
+`scripts/build_all.sh` garde en cache les sources nationales et supprime les fichiers régionaux après chaque région.
 
 ## Déploiement
 
@@ -88,7 +98,8 @@ Settings > Pages > Source = **GitHub Actions**.
 
 Les classes sont soit des seuils fixés à la main (lisibles, comparables entre régions), soit des quantiles
 (avec un traitement à part des valeurs nulles). Pour une paire, "élevé" et "faible" renvoient aux seuils
-`high` et `low` de chaque indicateur.
+`high` et `low` de chaque indicateur. Le seuil « élevé » de la puissance EnR (0,22 MW/km²) est le 90e centile
+de la métropole, appliqué à toutes les régions.
 
 ## Sources
 
