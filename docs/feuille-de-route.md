@@ -3,9 +3,12 @@
 ## Fait (prototype)
 
 - Registre des indicateurs et des paires en YAML, validé par `python -m atlas_pipeline check`.
-- Pipeline H3 r8 pour une région, avec quatre familles de méthodes d'agrégation et des tests.
-- Application statique en français : paires classées, composition libre, indicateurs, infobulles, recherche.
-- Données réelles du Centre-Val de Loire, avec des URL et des colonnes vérifiées (novembre 2026).
+- Pipeline H3 r8 pour les 13 régions de métropole, avec quatre familles de méthodes d'agrégation et des tests.
+- Application statique en français : sélecteur de région, paires classées, composition libre, indicateurs,
+  infobulles, recherche de commune.
+- Données réelles des 13 régions de métropole, avec des URL et des colonnes vérifiées (novembre 2026).
+- Fichiers de données en JSON (tableaux encodés en base64), lisibles derrière les proxys des postes
+  de l'administration.
 - Jeu de démonstration synthétique, régénérable avec `python -m atlas_pipeline demo`.
 
 ## Prochaines étapes
@@ -17,8 +20,11 @@
    projections TRACC (DRIAS), tension sur la ressource en eau.
 3. **Agrégation par territoire** : EPCI, SCoT (pour le ZAN), départements, avec un tableau des paires par
    territoire.
-4. **Passage à l'échelle nationale** : rendu WebGL H3, r9 chargé par fenêtre, index commune en int32 (déjà
-   en place).
-5. **Hébergement et gouvernance** : où l'outil est publié, qui maintient les données et à quel rythme.
+4. **Rendu à plus grande échelle** : les 13 régions sont déjà construites et consultables une par une
+   (environ 794 000 hexagones r8 au total). Restent le rendu WebGL H3, le chargement de r9 par fenêtre, et
+   l'index commune en int32 (déjà en place).
+5. **Hébergement et gouvernance** : l'application est déployée sur GitHub Pages à chaque push sur `main`.
+   Restent le choix d'un hébergement durable, qui maintient les données et à quel rythme.
 6. **Contact avec l'auteur de land.toekom.st** (Ganesh Babu) pour comparer les méthodes de seuils et
    d'explication des indicateurs.
+7. **DROM** : le registre ne couvre pour l'instant que la métropole.

@@ -6,6 +6,7 @@ région et d'une résolution sont **alignés** : l'élément `i` de chaque fichi
 ```
 data/
   registry.json                 thèmes, indicateurs (sans les paramètres de calcul), paires, régions
+  index.json                    régions déjà construites (code, nom, nombre de cellules)
   <région>/
     manifest.json               nombre de cellules, surface, seuils de classes, statistiques, paires, lieux
     communes.json               codes et noms des communes (build réel seulement)
@@ -23,11 +24,12 @@ Le surcoût de 33 % du base64 est largement repris par la compression gzip de Gi
 
 ## Tailles
 
-Pour le Centre-Val de Loire en r8 (60 000 cellules) : 640 Ko pour `cells.json`, 400 Ko par indicateur,
+Pour le Centre-Val de Loire en r8 (58 603 cellules) : environ 625 Ko pour `cells.json`, 391 Ko par indicateur,
 avant compression HTTP.
 
-Pour la métropole entière, on attend environ 750 000 cellules en r8 (3 Mo par `.f32`). C'est encore
-chargeable d'un bloc, mais le rendu GeoJSON de MapLibre ne suivra pas : il faudra passer à un rendu H3 en
+Les 13 régions de métropole représentent 793 818 hexagones r8 (environ 75 Mo de fichiers versionnés).
+L'application charge une région à la fois. Pour la métropole entière chargée d'un bloc, le volume resterait
+acceptable, mais le rendu GeoJSON de MapLibre ne suivra pas : il faudra passer à un rendu H3 en
 WebGL (deck.gl `H3HexagonLayer`) ou à des tuiles vectorielles, et découper r9 par cellule parente r5.
 
 ## Différences avec land.toekom.st
